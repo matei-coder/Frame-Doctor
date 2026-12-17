@@ -1,0 +1,24 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  offline-demo:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.17'
+          python-version: ${{ matrix.python }}
+      - run: make setup
+      - run: uv run --offline --no-sync ruff format --check .
+      - run: uv run --offline --no-sync ruff check .
+      - run: UV_OFFLINE=1 make test demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-python-${{ matrix.python }}
+          path: artifacts/report.*
